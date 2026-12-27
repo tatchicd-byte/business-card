@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="自分でデザインや連絡先を設定できるデジタル名刺">
+<title>デジタル名刺</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:#191b1e;background:#f4f5f6;font-size:16px;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+button,input{font:inherit}
+button,a,input{ -webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #5084b8;outline-offset:3px}
+.shell{width:min(100%,480px);margin:0 auto;padding:24px 20px 40px}
+.toolbar{display:flex;justify-content:flex-end;align-items:center;margin-bottom:12px}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d8dbde;border-radius:10px;background:#fff;color:#25272b;padding:10px 14px;font-size:14px;font-weight:600;min-height:44px}
+.action:hover{background:#f7f8f9}
+.action svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card{--surface:#fff;--ink:#1a1c20;--line:#dedfe2;--soft:#f7f7f8;position:relative;overflow:hidden;border:1px solid #e1e3e5;background:var(--surface);color:var(--ink);border-radius:24px;box-shadow:0 12px 40px #1823330b}
+.hero{text-align:center;padding:48px 24px 36px;border-bottom:1px solid var(--line)}
+.logo{width:130px;height:130px;border:1px solid var(--line);border-radius:50%;background:var(--soft);margin:0 auto 23px;display:grid;place-items:center;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.logo-empty{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;opacity:.58;font-size:12px;font-weight:600;letter-spacing:.13em}
+.logo-empty svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:clamp(1.85rem,7vw,2.3rem);font-weight:700;line-height:1.35;letter-spacing:.055em;margin:0;overflow-wrap:anywhere}
+.affiliation{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:12px;font-size:.95rem;line-height:1.5}
+.affiliation-tag{border:1px solid var(--line);font-size:12px;font-weight:600;padding:3px 7px;border-radius:5px;flex:none}
+#affiliation{overflow-wrap:anywhere}
+.contact{padding:14px 24px 28px}
+dl{margin:0 0 24px}
+.contact-row{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;align-items:center;border-bottom:1px solid var(--line);min-height:60px;padding:16px 0}
+dt{font-size:13px;font-weight:600;letter-spacing:.02em}
+dd{margin:0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+dd a{color:inherit;text-decoration:none}
+dd a:hover{text-decoration:underline}
+.empty{opacity:.42}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.link{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 8px;border:1px solid var(--ink);border-radius:10px;min-height:51px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:650;text-align:center}
+.link[href]:hover{background:var(--soft)}
+.link[aria-disabled=true]{opacity:.47;cursor:default}
+.link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.status{font-size:13px;line-height:1.6;text-align:center;min-height:21px;margin:14px 0 0;color:#565b62}
+dialog{position:fixed;width:min(100% - 24px,520px);max-height:calc(100dvh - 28px);border:1px solid #dfe2e6;border-radius:20px;padding:0;color:#191b1e;box-shadow:0 24px 100px #14203530;overflow:auto;background:#fff}
+dialog::backdrop{background:#1b243570}
+.editor-head{position:sticky;top:0;background:#fff;border-bottom:1px solid #e6e8eb;z-index:2;padding:19px 22px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.editor-head h2{font-size:1.15rem;margin:0}
+.close{border:0;background:transparent;font-size:27px;line-height:1;color:#555;min-width:38px;min-height:38px;border-radius:8px}
+.editor-form{padding:20px 22px 0}
+fieldset{border:none;padding:0;margin:0 0 24px}
+legend{font-size:15px;font-weight:700;margin-bottom:13px;padding:0}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label,.control-label{font-size:14px;font-weight:600}
+.field input{width:100%;min-height:45px;padding:10px 12px;border:1px solid #d7dbe0;border-radius:9px;background:#fff;color:#1a1c20}
+.field input::placeholder{color:#a0a5ac}
+.division{height:1px;background:#e9eaec;margin:0 0 23px}
+.upload-row{display:flex;gap:12px;align-items:center}
+.small-logo{width:62px;height:62px;border-radius:50%;border:1px solid #dfe2e6;background:#f5f6f7;display:grid;place-items:center;overflow:hidden;color:#a1a5ad;font-size:11px;font-weight:600;flex:none}
+.small-logo img{width:100%;height:100%;object-fit:cover}
+.upload-controls{min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.file-label{display:inline-flex;align-items:center;cursor:pointer;border:1px solid #d7dbe0;background:#fff;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;min-height:40px}
+input[type=file]:focus-visible+label{outline:3px solid #5084b8;outline-offset:2px}
+.subtle{border:0;background:transparent;color:#606570;font-size:13px;padding:8px;min-height:40px}
+.colors{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:9px 0 14px}
+.swatch{width:38px;height:38px;border-radius:50%;border:1px solid #d9dde1;background:var(--swatch);position:relative}
+.swatch[aria-pressed=true]{outline:2px solid #25272b;outline-offset:2px}
+.custom-color{display:flex;align-items:center;gap:9px;font-size:13px;color:#555}
+.custom-color input{width:42px;height:38px;border:1px solid #d7dbe0;border-radius:8px;padding:3px;background:#fff;cursor:pointer}
+.helper{color:#656b73;font-size:13px;line-height:1.6;margin:8px 0 0}
+.error{color:#a52a2a;font-size:13px;margin-bottom:12px}
+.editor-foot{position:sticky;bottom:0;display:flex;background:#fff;border-top:1px solid #e5e7e9;margin:0 -22px;padding:14px 22px;gap:10px}
+.editor-foot button{flex:1;min-height:46px;border-radius:10px;font-weight:650;border:1px solid #d7dbe0;background:#fff;color:#1a1c20}
+.editor-foot .primary{background:#191b1e;color:white;border-color:#191b1e}
+@media(max-width:480px){:root{background:#fff}.shell{padding:15px 16px 28px}.toolbar{margin-bottom:7px}.card{border-radius:19px;box-shadow:none}.hero{padding:43px 20px 32px}.contact{padding:10px 20px 26px}.contact-row{grid-template-columns:100px minmax(0,1fr);min-height:58px}dialog{width:calc(100% - 18px)}}
+@media(max-width:350px){.contact{padding-left:15px;padding-right:15px}.contact-row{grid-template-columns:88px minmax(0,1fr);gap:5px}dt{font-size:12px}.link{font-size:13px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="toolbar"><button class="action" id="edit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/></svg>編集する</button></div>
+  <article class="card" id="card" aria-label="デジタル名刺">
+    <header class="hero">
+      <div class="logo" id="logo"></div>
+      <h1 id="name">お名前</h1>
+      <div class="affiliation"><span class="affiliation-tag">所属</span><span id="affiliation">会社・団体名</span></div>
+    </header>
+    <section class="contact" aria-label="連絡先">
+      <dl>
+        <div class="contact-row"><dt>郵便番号</dt><dd id="postal"></dd></div>
+        <div class="contact-row"><dt>住所</dt><dd id="address"></dd></div>
+        <div class="contact-row"><dt>固定電話番号</dt><dd id="phone"></dd></div>
+        <div class="contact-row"><dt>携帯電話番号</dt><dd id="mobile"></dd></div>
+        <div class="contact-row"><dt>メールアドレス</dt><dd id="email"></dd></div>
+      </dl>
+      <div class="links">
+        <a class="link" id="instagram" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>Instagram</a>
+        <a class="link" id="website" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>ホームページ</a>
+      </div>
+    </section>
+  </article>
+  <p class="status" id="status" aria-live="polite"></p>
+</main>
+<dialog id="editor" aria-labelledby="editor-title">
+  <div class="editor-head"><h2 id="editor-title">名刺の編集</h2><button class="close" id="close" type="button" aria-label="閉じる">×</button></div>
+  <form id="form" class="editor-form">
+    <fieldset>
+      <legend>プロフィール</legend>
+      <div class="field">
+        <span class="control-label">ロゴ・プロフィール画像</span>
+        <div class="upload-row"><div class="small-logo" id="logoPreview">LOGO</div><div class="upload-controls"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="logoFile" class="file-label">画像を選択</label><button id="removeLogo" class="subtle" type="button">削除</button></div></div>
+      </div>
+      <div class="field"><label for="f-name">名前</label><input id="f-name" name="name" placeholder="山田 太郎" autocomplete="name" maxlength="80"></div>
+      <div class="field"><label for="f-affiliation">所属</label><input id="f-affiliation" name="affiliation" placeholder="会社・団体名" autocomplete="organization" maxlength="150"></div>
+    </fieldset>
+    <div class="division"></div>
+    <fieldset>
+      <legend>連絡先</legend>
+      <div class="field"><label for="f-postal">郵便番号</label><input id="f-postal" name="postal" placeholder="000-0000" autocomplete="postal-code" inputmode="numeric" maxlength="24"></div>
+      <div class="field"><label for="f-address">住所</label><input id="f-address" name="address" placeholder="都道府県 市区町村 番地" autocomplete="street-address" maxlength="250"></div>
+      <div class="field"><label for="f-phone">固定電話番号</label><input id="f-phone" name="phone" type="tel" placeholder="000-000-0000" autocomplete="tel" maxlength="50"></div>
+      <div class="field"><label for="f-mobile">携帯電話番号</label><input id="f-mobile" name="mobile" type="tel" placeholder="090-0000-0000" maxlength="50"></div>
+      <div class="field"><label for="f-email">メールアドレス</label><input id="f-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" maxlength="200"></div>
+    </fieldset>
+    <div class="division"></div>
+    <fieldset>
+      <legend>SNS・Webサイト</legend>
+      <div class="field"><label for="f-instagram">Instagram</label><input id="f-instagram" name="instagram" type="text" placeholder="@アカウント名 または URL" autocomplete="off" maxlength="500"></div>
+      <div class="field"><label for="f-website">ホームページ</label><input id="f-website" name="website" type="text" placeholder="https://example.com" autocomplete="url" maxlength="500"></div>
+    </fieldset>
+    <div class="division"></div>
+    <fieldset>
+      <legend>背景のデザイン</legend>
+      <span class="control-label">背景色</span>
+      <div class="colors" id="colors"></div>
+      <label class="custom-color"><input type="color" id="customColor" value="#ffffff">自由に色を選ぶ</label>
+      <p class="helper">背景色に合わせて文字色を調整します。</p>
+    </fieldset>
+    <p class="helper">設定はこの端末のブラウザに保存されます。</p>
+    <p class="error" id="error" role="alert"></p>
+    <div class="editor-foot"><button id="cancel" type="button">キャンセル</button><button type="submit" class="primary">保存する</button></div>
+  </form>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const fields=["name","affiliation","postal","address","phone","mobile","email","instagram","website"];
+const defaults={name:"",affiliation:"",postal:"",address:"",phone:"",mobile:"",email:"",instagram:"",website:"",logo:"",background:"#ffffff"};
+const key="digital-card-v1";
+let data={...defaults};
+try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object"){for(const k of Object.keys(defaults))if(typeof saved[k]==="string")data[k]=saved[k];}}catch{}
+let draftLogo="",draftColor="#ffffff",uploadToken=0;
+const colorOK=value=>/^#[0-9a-f]{6}$/i.test(value);
+const imgOK=value=>/^data:image\/(png|jpeg|webp);base64,/i.test(value);
+const placeholder='<div class="logo-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 17 6-5 4 4 3-3 5 5"/></svg>LOGO</div>';
+function putLogo(container,src,small=false){
+  container.replaceChildren();
+  if(imgOK(src)){const img=document.createElement("img");img.src=src;img.alt="ロゴ";container.append(img);}
+  else if(small)container.textContent="LOGO";else container.innerHTML=placeholder;
+}
+function setContact(id,value,type){
+  const el=$(id);el.replaceChildren();el.classList.toggle("empty",!value);
+  if(!value){el.textContent="未設定";return;}
+  if(type==="tel"||type==="mailto"){
+    const a=document.createElement("a");a.textContent=value;
+    a.href=type==="tel"?"tel:"+value.replace(/[^0-9+*#]/g,""):"mailto:"+encodeURIComponent(value).replace(/%40/g,"@");el.append(a);
+  }else el.textContent=value;
+}
+function linkURL(value,instagram=false){
+  value=value.trim();if(!value)return "";
+  if(instagram&&/^@?[A-Za-z0-9._]+$/.test(value))return "https://www.instagram.com/"+value.replace(/^@/,"")+"/";
+  if(!/^https?:\/\//i.test(value))value="https://"+value;
+  try{const url=new URL(value);if(!["http:","https:"].includes(url.protocol)||!url.hostname.includes(".")||url.username||url.password)return "";if(instagram&&!["instagram.com","www.instagram.com"].includes(url.hostname.toLowerCase()))return "";return url.href;}catch{return "";}
+}
+function setLink(id,value){const el=$(id),url=linkURL(value,id==="instagram");if(url){el.href=url;el.target="_blank";el.rel="noopener noreferrer";el.removeAttribute("aria-disabled");}else{el.removeAttribute("href");el.setAttribute("aria-disabled","true");}}
+function applyColor(c){
+  if(!colorOK(c))c="#ffffff";
+  const rgb=c.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  const light=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179;
+  const el=$("card");el.style.setProperty("--surface",c);el.style.setProperty("--ink",light?"#191b1e":"#ffffff");
+  el.style.setProperty("--line",light?"rgba(0,0,0,.15)":"rgba(255,255,255,.24)");
+  el.style.setProperty("--soft",light?"rgba(0,0,0,.035)":"rgba(255,255,255,.08)");
+}
+function render(){
+  $("name").textContent=data.name||"お名前";$("affiliation").textContent=data.affiliation||"会社・団体名";
+  putLogo($("logo"),data.logo);applyColor(data.background);
+  for(const id of ["postal","address","phone","mobile","email"])setContact(id,data[id],id==="email"?"mailto":id==="phone"||id==="mobile"?"tel":"");
+  setLink("instagram",data.instagram);setLink("website",data.website);
+}
+const swatches=[["白","#ffffff"],["グレー","#e9edf0"],["クリーム","#fff1d9"],["ライトブルー","#e0eefc"],["ライトグリーン","#e4f1e7"],["チャコール","#24272c"],["ネイビー","#18344c"]];
+for(const [name,color] of swatches){const b=document.createElement("button");b.type="button";b.className="swatch";b.style.setProperty("--swatch",color);b.setAttribute("aria-label",name);b.setAttribute("aria-pressed","false");b.title=name;b.dataset.color=color;b.addEventListener("click",()=>chooseColor(color));$("colors").append(b);}
+function chooseColor(color){if(!colorOK(color))return;draftColor=color;$("customColor").value=color;for(const b of $("colors").children)b.setAttribute("aria-pressed",String(b.dataset.color===color));}
+$("customColor").addEventListener("input",e=>chooseColor(e.target.value));
+function open(){uploadToken++;for(const k of fields)$("f-"+k).value=data[k];draftLogo=data.logo;putLogo($("logoPreview"),draftLogo,true);chooseColor(colorOK(data.background)?data.background:"#ffffff");$("logoFile").value="";$("error").textContent="";$("editor").showModal();}
+$("edit").addEventListener("click",open);
+for(const id of ["close","cancel"])$(id).addEventListener("click",()=>{$("editor").close();uploadToken++;});
+$("editor").addEventListener("close",()=>{uploadToken++;$("edit").focus();});
+$("removeLogo").addEventListener("click",()=>{uploadToken++;draftLogo="";$("logoFile").value="";putLogo($("logoPreview"),"",true);$("error").textContent="";});
+$("logoFile").addEventListener("change",async e=>{
+ const token=++uploadToken;const file=e.target.files[0];if(!file)return;
+ if(!["image/png","image/jpeg","image/webp"].includes(file.type)){ $("error").textContent="PNG、JPEG、WebP の画像を選択してください。";return;}
+ if(file.size>15*1024*1024){$("error").textContent="15MB 以下の画像を選択してください。";return;}
+ try{const bitmap=await createImageBitmap(file);if(token!==uploadToken){bitmap.close();return;}const canvas=document.createElement("canvas");const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();draftLogo=canvas.toDataURL("image/webp",.87);putLogo($("logoPreview"),draftLogo,true);$("error").textContent="";}catch{if(token===uploadToken)$("error").textContent="画像を読み込めませんでした。別の画像を選択してください。";}
+});
+$("form").addEventListener("submit",e=>{
+ e.preventDefault();const next={...defaults,logo:draftLogo,background:draftColor};
+ for(const k of fields)next[k]=$("f-"+k).value.trim();
+ for(const k of ["instagram","website"]){if(next[k]&&!linkURL(next[k],k==="instagram")){$("error").textContent=k==="instagram"?"Instagram のアカウント名またはURLを確認してください。":"ホームページのURLを確認してください。";$("f-"+k).focus();return;}}
+ try{localStorage.setItem(key,JSON.stringify(next));}catch{$("error").textContent="このブラウザに設定を保存できませんでした。";return;}
+ data=next;render();$("editor").close();$("status").textContent="変更を保存しました。";setTimeout(()=>$("status").textContent="",3500);
+});
+render();
+</script>
+</body>
+</html>
