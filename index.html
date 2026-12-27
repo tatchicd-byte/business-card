@@ -14,11 +14,13 @@ button,a,input{ -webkit-tap-highlight-color:transparent}
 button{cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #5084b8;outline-offset:3px}
 .shell{width:min(100%,480px);margin:0 auto;padding:24px 20px 40px}
-.toolbar{display:flex;justify-content:flex-end;align-items:center;margin-bottom:12px}
+.toolbar{display:flex;justify-content:flex-end;align-items:center;margin-bottom:12px;gap:8px}
+.action.share-action{background:#1b1e22;color:#fff;border-color:#1b1e22}.action.share-action:hover{background:#35393e}
+html[data-view="shared"] .toolbar,html[data-view="shared"] #status{display:none}html[data-view="shared"] .shell{padding-top:24px}
 .action{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #d8dbde;border-radius:10px;background:#fff;color:#25272b;padding:10px 14px;font-size:14px;font-weight:600;min-height:44px}
 .action:hover{background:#f7f8f9}
 .action svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.card{--surface:#fff;--ink:#1a1c20;--line:#dedfe2;--soft:#f7f7f8;position:relative;overflow:hidden;border:1px solid #e1e3e5;background:var(--surface);color:var(--ink);border-radius:24px;box-shadow:0 12px 40px #1823330b}
+.card{--surface:#fff;--ink:#1a1c20;--line:#dedfe2;--soft:#f7f7f8;position:relative;overflow:hidden;border:1px solid #e1e3e5;background:var(--surface);background-image:var(--photo,none);background-size:cover;background-position:center;color:var(--ink);border-radius:24px;box-shadow:0 12px 40px #1823330b}
 .hero{text-align:center;padding:48px 24px 36px;border-bottom:1px solid var(--line)}
 .logo{width:130px;height:130px;border:1px solid var(--line);border-radius:50%;background:var(--soft);margin:0 auto 23px;display:grid;place-items:center;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
@@ -58,6 +60,9 @@ legend{font-size:15px;font-weight:700;margin-bottom:13px;padding:0}
 .upload-row{display:flex;gap:12px;align-items:center}
 .small-logo{width:62px;height:62px;border-radius:50%;border:1px solid #dfe2e6;background:#f5f6f7;display:grid;place-items:center;overflow:hidden;color:#a1a5ad;font-size:11px;font-weight:600;flex:none}
 .small-logo img{width:100%;height:100%;object-fit:cover}
+.bg-preview{width:100%;height:110px;margin:8px 0;border-radius:10px;border:1px solid #dfe2e6;background:#f5f6f7;display:grid;place-items:center;overflow:hidden;color:#767b83;font-size:13px}
+.bg-preview img{width:100%;height:100%;object-fit:cover}
+.share-body{padding:22px}.share-body p{line-height:1.7;margin:0 0 16px}.share-body .helper{margin-bottom:12px}.share-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.share-buttons .action{flex:1}.share-body .primary{display:block;width:100%;min-height:46px;background:#191b1e;color:white;border:0;border-radius:10px;font-weight:650;padding:10px 14px;margin-top:13px}.share-body button:disabled{opacity:.6;cursor:wait}.share-url{width:100%;padding:12px;border:1px solid #d7dbe0;border-radius:9px;min-width:0;color:#1a1c20}.stop-share{margin-top:18px;color:#ac302c;border:0;background:transparent;font-size:14px;padding:8px 3px}.share-body .error{margin:10px 0 0}.share-result[hidden]{display:none}.share-note{font-size:14px;color:#61666e}
 .upload-controls{min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .file-label{display:inline-flex;align-items:center;cursor:pointer;border:1px solid #d7dbe0;background:#fff;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;min-height:40px}
@@ -79,7 +84,7 @@ input[type=file]:focus-visible+label{outline:3px solid #5084b8;outline-offset:2p
 </head>
 <body>
 <main class="shell">
-  <div class="toolbar"><button class="action" id="edit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/></svg>編集する</button></div>
+  <div class="toolbar"><button class="action" id="edit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5L8 21H3v-5L16 3Z"/><path d="m13 6 5 5"/></svg>編集する</button><button class="action share-action" id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10.5 6-4M9 13.5l6 4"/></svg>共有する</button></div>
   <article class="card" id="card" aria-label="デジタル名刺">
     <header class="hero">
       <div class="logo" id="logo"></div>
@@ -108,8 +113,8 @@ input[type=file]:focus-visible+label{outline:3px solid #5084b8;outline-offset:2p
     <fieldset>
       <legend>プロフィール</legend>
       <div class="field">
-        <span class="control-label">ロゴ・プロフィール画像</span>
-        <div class="upload-row"><div class="small-logo" id="logoPreview">LOGO</div><div class="upload-controls"><input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp"><label for="logoFile" class="file-label">画像を選択</label><button id="removeLogo" class="subtle" type="button">削除</button></div></div>
+        <span class="control-label">アイコン・ロゴ写真</span>
+        <div class="upload-row"><div class="small-logo" id="logoPreview">LOGO</div><div class="upload-controls"><input id="logoFile" type="file" accept="image/*"><label for="logoFile" class="file-label">画像を選択</label><button id="removeLogo" class="subtle" type="button">削除</button></div></div>
       </div>
       <div class="field"><label for="f-name">名前</label><input id="f-name" name="name" placeholder="山田 太郎" autocomplete="name" maxlength="80"></div>
       <div class="field"><label for="f-affiliation">所属</label><input id="f-affiliation" name="affiliation" placeholder="会社・団体名" autocomplete="organization" maxlength="150"></div>
@@ -136,28 +141,55 @@ input[type=file]:focus-visible+label{outline:3px solid #5084b8;outline-offset:2p
       <div class="colors" id="colors"></div>
       <label class="custom-color"><input type="color" id="customColor" value="#ffffff">自由に色を選ぶ</label>
       <p class="helper">背景色に合わせて文字色を調整します。</p>
+      <div class="field" style="margin-top:18px">
+        <span class="control-label">背景写真</span>
+        <div class="bg-preview" id="bgPreview">写真未設定</div>
+        <div class="upload-controls"><input id="bgFile" type="file" accept="image/*"><label for="bgFile" class="file-label">写真を選択</label><button id="removeBg" class="subtle" type="button">削除</button></div>
+        <p class="helper">写真の上に読みやすさを保つための色を重ねます。</p>
+      </div>
     </fieldset>
     <p class="helper">設定はこの端末のブラウザに保存されます。</p>
     <p class="error" id="error" role="alert"></p>
-    <div class="editor-foot"><button id="cancel" type="button">キャンセル</button><button type="submit" class="primary">保存する</button></div>
+    <div class="editor-foot"><button id="cancel" type="button">キャンセル</button><button type="submit" id="save" class="primary">保存する</button></div>
   </form>
 </dialog>
+<dialog id="shareDialog" aria-labelledby="share-title">
+  <div class="editor-head"><h2 id="share-title">名刺を共有</h2><button class="close" id="closeShare" type="button" aria-label="閉じる">×</button></div>
+  <div class="share-body">
+    <p>写真や連絡先を含めた名刺を、閲覧専用のURLで共有できます。相手には編集ボタンは表示されません。</p>
+    <p class="share-note">共有リンクを知っている人は名刺を閲覧できます。公開してよい情報だけを登録してください。</p>
+    <button type="button" class="primary" id="publishCard">共有リンクを発行</button>
+    <div id="shareResult" class="share-result" hidden>
+      <label for="shareUrl" class="control-label">共有リンク</label>
+      <input id="shareUrl" class="share-url" type="url" readonly aria-label="閲覧専用URL">
+      <div class="share-buttons"><button type="button" class="action" id="copyLink">リンクをコピー</button><button type="button" class="action" id="sendLink">送る</button></div>
+      <div class="share-buttons"><a class="action" id="previewLink" target="_blank" rel="noopener noreferrer" style="text-decoration:none">閲覧画面を確認</a></div>
+      <button id="unpublishCard" type="button" class="stop-share">共有を停止する</button>
+    </div>
+    <p id="shareMessage" class="helper" aria-live="polite"></p>
+    <p class="error" id="shareError" role="alert"></p>
+  </div>
+</dialog>
+<!--SHARED_DATA-->
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const fields=["name","affiliation","postal","address","phone","mobile","email","instagram","website"];
-const defaults={name:"",affiliation:"",postal:"",address:"",phone:"",mobile:"",email:"",instagram:"",website:"",logo:"",background:"#ffffff"};
-const key="digital-card-v1";
-let data={...defaults};
-try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object"){for(const k of Object.keys(defaults))if(typeof saved[k]==="string")data[k]=saved[k];}}catch{}
-let draftLogo="",draftColor="#ffffff",uploadToken=0;
+const defaults={name:"",affiliation:"",postal:"",address:"",phone:"",mobile:"",email:"",instagram:"",website:"",logo:"",background:"#ffffff",backgroundPhoto:""};
+const key="digital-card-v1",shareKey="digital-card-share-v1";
 const colorOK=value=>/^#[0-9a-f]{6}$/i.test(value);
-const imgOK=value=>/^data:image\/(png|jpeg|webp);base64,/i.test(value);
+const imgOK=value=>typeof value==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value);
+function sanitized(value){const result={...defaults};if(value&&typeof value==="object")for(const k of Object.keys(defaults))if(typeof value[k]==="string")result[k]=value[k];return result;}
+const sharedEl=$("shared-data"),readOnly=!!sharedEl;
+let data={...defaults};
+if(readOnly){try{data=sanitized(JSON.parse(sharedEl.textContent));}catch{}}
+else{try{data=sanitized(JSON.parse(localStorage.getItem(key)||"null"));}catch{}}
+let draftLogo="",draftBg="",draftColor="#ffffff",uploadTokens={logo:0,bg:0},pending=new Set();
 const placeholder='<div class="logo-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 17 6-5 4 4 3-3 5 5"/></svg>LOGO</div>';
-function putLogo(container,src,small=false){
+function putLogo(container,src,small=false,background=false){
   container.replaceChildren();
-  if(imgOK(src)){const img=document.createElement("img");img.src=src;img.alt="ロゴ";container.append(img);}
-  else if(small)container.textContent="LOGO";else container.innerHTML=placeholder;
+  if(imgOK(src)){const img=document.createElement("img");img.src=src;img.alt=background?"背景写真":"アイコン写真";container.append(img);}
+  else if(background)container.textContent="写真未設定";else if(small)container.textContent="LOGO";else container.innerHTML=placeholder;
 }
 function setContact(id,value,type){
   const el=$(id);el.replaceChildren();el.classList.toggle("empty",!value);
@@ -174,43 +206,110 @@ function linkURL(value,instagram=false){
   try{const url=new URL(value);if(!["http:","https:"].includes(url.protocol)||!url.hostname.includes(".")||url.username||url.password)return "";if(instagram&&!["instagram.com","www.instagram.com"].includes(url.hostname.toLowerCase()))return "";return url.href;}catch{return "";}
 }
 function setLink(id,value){const el=$(id),url=linkURL(value,id==="instagram");if(url){el.href=url;el.target="_blank";el.rel="noopener noreferrer";el.removeAttribute("aria-disabled");}else{el.removeAttribute("href");el.setAttribute("aria-disabled","true");}}
-function applyColor(c){
+function applyColor(c,photo){
   if(!colorOK(c))c="#ffffff";
-  const rgb=c.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  const raw=c.slice(1).match(/../g).map(v=>parseInt(v,16));
+  const rgb=raw.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
   const light=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179;
   const el=$("card");el.style.setProperty("--surface",c);el.style.setProperty("--ink",light?"#191b1e":"#ffffff");
   el.style.setProperty("--line",light?"rgba(0,0,0,.15)":"rgba(255,255,255,.24)");
-  el.style.setProperty("--soft",light?"rgba(0,0,0,.035)":"rgba(255,255,255,.08)");
+  el.style.setProperty("--soft",light?"rgba(255,255,255,.68)":"rgba(0,0,0,.22)");
+  if(imgOK(photo)){
+    const tone=light?"rgba(255,255,255,.82)":"rgba(10,14,20,.78)";
+    const header=light?"rgba(255,255,255,.58)":"rgba(10,14,20,.62)";
+    el.style.setProperty("--photo",'linear-gradient(to bottom,'+header+' 0%,'+tone+' 42%,'+tone+' 100%),url("'+photo+'")');
+  }else el.style.setProperty("--photo","none");
 }
 function render(){
   $("name").textContent=data.name||"お名前";$("affiliation").textContent=data.affiliation||"会社・団体名";
-  putLogo($("logo"),data.logo);applyColor(data.background);
+  putLogo($("logo"),data.logo);applyColor(data.background,data.backgroundPhoto);
   for(const id of ["postal","address","phone","mobile","email"])setContact(id,data[id],id==="email"?"mailto":id==="phone"||id==="mobile"?"tel":"");
   setLink("instagram",data.instagram);setLink("website",data.website);
+  if(readOnly&&data.name)document.title=data.name+"｜デジタル名刺";
 }
-const swatches=[["白","#ffffff"],["グレー","#e9edf0"],["クリーム","#fff1d9"],["ライトブルー","#e0eefc"],["ライトグリーン","#e4f1e7"],["チャコール","#24272c"],["ネイビー","#18344c"]];
-for(const [name,color] of swatches){const b=document.createElement("button");b.type="button";b.className="swatch";b.style.setProperty("--swatch",color);b.setAttribute("aria-label",name);b.setAttribute("aria-pressed","false");b.title=name;b.dataset.color=color;b.addEventListener("click",()=>chooseColor(color));$("colors").append(b);}
-function chooseColor(color){if(!colorOK(color))return;draftColor=color;$("customColor").value=color;for(const b of $("colors").children)b.setAttribute("aria-pressed",String(b.dataset.color===color));}
-$("customColor").addEventListener("input",e=>chooseColor(e.target.value));
-function open(){uploadToken++;for(const k of fields)$("f-"+k).value=data[k];draftLogo=data.logo;putLogo($("logoPreview"),draftLogo,true);chooseColor(colorOK(data.background)?data.background:"#ffffff");$("logoFile").value="";$("error").textContent="";$("editor").showModal();}
-$("edit").addEventListener("click",open);
-for(const id of ["close","cancel"])$(id).addEventListener("click",()=>{$("editor").close();uploadToken++;});
-$("editor").addEventListener("close",()=>{uploadToken++;$("edit").focus();});
-$("removeLogo").addEventListener("click",()=>{uploadToken++;draftLogo="";$("logoFile").value="";putLogo($("logoPreview"),"",true);$("error").textContent="";});
-$("logoFile").addEventListener("change",async e=>{
- const token=++uploadToken;const file=e.target.files[0];if(!file)return;
- if(!["image/png","image/jpeg","image/webp"].includes(file.type)){ $("error").textContent="PNG、JPEG、WebP の画像を選択してください。";return;}
- if(file.size>15*1024*1024){$("error").textContent="15MB 以下の画像を選択してください。";return;}
- try{const bitmap=await createImageBitmap(file);if(token!==uploadToken){bitmap.close();return;}const canvas=document.createElement("canvas");const scale=Math.min(1,600/Math.max(bitmap.width,bitmap.height));canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();draftLogo=canvas.toDataURL("image/webp",.87);putLogo($("logoPreview"),draftLogo,true);$("error").textContent="";}catch{if(token===uploadToken)$("error").textContent="画像を読み込めませんでした。別の画像を選択してください。";}
-});
-$("form").addEventListener("submit",e=>{
- e.preventDefault();const next={...defaults,logo:draftLogo,background:draftColor};
- for(const k of fields)next[k]=$("f-"+k).value.trim();
- for(const k of ["instagram","website"]){if(next[k]&&!linkURL(next[k],k==="instagram")){$("error").textContent=k==="instagram"?"Instagram のアカウント名またはURLを確認してください。":"ホームページのURLを確認してください。";$("f-"+k).focus();return;}}
- try{localStorage.setItem(key,JSON.stringify(next));}catch{$("error").textContent="このブラウザに設定を保存できませんでした。";return;}
- data=next;render();$("editor").close();$("status").textContent="変更を保存しました。";setTimeout(()=>$("status").textContent="",3500);
-});
 render();
+if(readOnly){
+  document.documentElement.dataset.view="shared";
+  document.querySelector(".toolbar").remove();
+  $("editor").remove();$("shareDialog").remove();$("status").remove();
+}else{
+  const swatches=[["白","#ffffff"],["グレー","#e9edf0"],["クリーム","#fff1d9"],["ライトブルー","#e0eefc"],["ライトグリーン","#e4f1e7"],["チャコール","#24272c"],["ネイビー","#18344c"]];
+  for(const [name,color] of swatches){const b=document.createElement("button");b.type="button";b.className="swatch";b.style.setProperty("--swatch",color);b.setAttribute("aria-label",name);b.setAttribute("aria-pressed","false");b.title=name;b.dataset.color=color;b.addEventListener("click",()=>chooseColor(color));$("colors").append(b);}
+  function chooseColor(color){if(!colorOK(color))return;draftColor=color;$("customColor").value=color;for(const b of $("colors").children)b.setAttribute("aria-pressed",String(b.dataset.color===color));}
+  $("customColor").addEventListener("input",e=>chooseColor(e.target.value));
+  function updatePending(){ $("save").disabled=pending.size>0; $("save").textContent=pending.size>0?"写真を読み込み中…":"保存する";}
+  function invalidate(){uploadTokens.logo++;uploadTokens.bg++;pending.clear();updatePending();}
+  function open(){invalidate();for(const k of fields)$("f-"+k).value=data[k];draftLogo=data.logo;draftBg=data.backgroundPhoto;putLogo($("logoPreview"),draftLogo,true);putLogo($("bgPreview"),draftBg,false,true);chooseColor(colorOK(data.background)?data.background:"#ffffff");$("logoFile").value="";$("bgFile").value="";$("error").textContent="";$("editor").showModal();}
+  $("edit").addEventListener("click",open);
+  for(const id of ["close","cancel"])$(id).addEventListener("click",()=>$("editor").close());
+  $("editor").addEventListener("close",()=>{invalidate();$("edit").focus();});
+  async function encodePhoto(file,maxPixels,maxLength){
+    if(!file.type.startsWith("image/")||file.size>25*1024*1024)throw new Error("25MB以下の画像ファイルを選択してください。");
+    const bitmap=await createImageBitmap(file);
+    try{
+      const canvas=document.createElement("canvas");let scale=Math.min(1,maxPixels/Math.max(bitmap.width,bitmap.height)),str="";
+      for(let attempt=0;attempt<5;attempt++){
+        canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+        canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+        str=canvas.toDataURL("image/webp",Math.max(.58,.88-attempt*.075));
+        if(imgOK(str)&&str.length<=maxLength)return str;
+        scale*=.76;
+      }
+      throw new Error("写真のサイズが大きすぎます。別の写真を選択してください。");
+    }finally{bitmap.close();}
+  }
+  for(const type of ["logo","bg"]){
+    const fileId=type==="logo"?"logoFile":"bgFile",previewId=type==="logo"?"logoPreview":"bgPreview",removeId=type==="logo"?"removeLogo":"removeBg";
+    const assign=value=>{if(type==="logo")draftLogo=value;else draftBg=value;putLogo($(previewId),value,type==="logo",type==="bg");};
+    $(removeId).addEventListener("click",()=>{uploadTokens[type]++;pending.delete(type);updatePending();assign("");$(fileId).value="";$("error").textContent="";});
+    $(fileId).addEventListener("change",async e=>{
+      const token=++uploadTokens[type],file=e.target.files[0];if(!file){pending.delete(type);updatePending();return;}
+      pending.add(type);updatePending();$("error").textContent="";
+      try{const result=await encodePhoto(file,type==="logo"?600:1400,type==="logo"?250000:800000);if(token===uploadTokens[type])assign(result);}
+      catch(err){if(token===uploadTokens[type])$("error").textContent=err instanceof Error&&err.message.includes("写真")||err instanceof Error&&err.message.includes("25MB")?err.message:"写真を読み込めませんでした。JPEG、PNG、WebPなどを使用してください。";}
+      finally{if(token===uploadTokens[type]){pending.delete(type);updatePending();}}
+    });
+  }
+  $("form").addEventListener("submit",e=>{
+    e.preventDefault();if(pending.size)return;
+    const next={...defaults,logo:draftLogo,background:draftColor,backgroundPhoto:draftBg};
+    for(const k of fields)next[k]=$("f-"+k).value.trim();
+    for(const k of ["instagram","website"]){if(next[k]&&!linkURL(next[k],k==="instagram")){$("error").textContent=k==="instagram"?"Instagram のアカウント名またはURLを確認してください。":"ホームページのURLを確認してください。";$("f-"+k).focus();return;}}
+    try{localStorage.setItem(key,JSON.stringify(next));}catch{$("error").textContent="このブラウザに設定を保存できませんでした。";return;}
+    data=next;render();$("editor").close();$("status").textContent="変更を保存しました。";setTimeout(()=>$("status").textContent="",3500);
+  });
+  let sharing=null,busy=false;
+  try{let saved=JSON.parse(localStorage.getItem(shareKey)||"null");if(saved&&/^[a-f0-9]{32}$/.test(saved.id)&&/^[a-f0-9]{64}$/.test(saved.manageKey))sharing=saved;}catch{}
+  const shareURL=()=>sharing?new URL("/card/"+sharing.id,location.origin).href:"";
+  const shareResult=()=>$("shareResult");
+  function showShare(){shareResult().hidden=!sharing;$("publishCard").textContent=sharing?"共有内容を最新に更新":"共有リンクを発行";if(sharing){$("shareUrl").value=shareURL();$("previewLink").href=shareURL();}else{$("shareUrl").value="";$("previewLink").removeAttribute("href");}}
+  function setShareBusy(value){busy=value;for(const id of ["publishCard","unpublishCard","copyLink","sendLink"])$(id).disabled=value;}
+  $("share").addEventListener("click",()=>{showShare();$("shareError").textContent="";$("shareMessage").textContent=sharing?"編集した内容を相手に反映するには「共有内容を最新に更新」を押してください。":"";$("shareDialog").showModal();});
+  $("closeShare").addEventListener("click",()=>$("shareDialog").close());
+  function displayMessage(msg){$("shareMessage").textContent=msg;$("shareError").textContent="";}
+  async function requestCard(method,url,body){
+    const headers={"Content-Type":"application/json"};if(sharing)headers.Authorization="Bearer "+sharing.manageKey;
+    const response=await fetch(url,{method,headers,body:body?JSON.stringify(body):undefined});
+    let result;try{result=await response.json();}catch{throw new Error("共有サーバーに接続できません。Workerでサイトを公開してください。");}
+    if(!response.ok){const err=new Error(result.error||"共有処理に失敗しました。");err.status=response.status;throw err;}
+    return result;
+  }
+  $("publishCard").addEventListener("click",async()=>{
+    if(busy)return;setShareBusy(true);$("shareError").textContent="";$("shareMessage").textContent="公開用の名刺を保存中…";
+    try{
+      const existed=!!sharing;
+      let result;
+      if(sharing){try{result=await requestCard("PUT","/api/cards/"+sharing.id,data);}catch(err){if(err.status===404){sharing=null;localStorage.removeItem(shareKey);}else throw err;}}
+      if(!sharing){result=await requestCard("POST","/api/cards",data);sharing={id:result.id,manageKey:result.manageKey};localStorage.setItem(shareKey,JSON.stringify(sharing));}
+      showShare();displayMessage(existed?"共有内容を更新しました。":"閲覧専用リンクを作成しました。");
+    }catch(err){$("shareMessage").textContent="";$("shareError").textContent=err.message||"共有処理に失敗しました。";}
+    finally{setShareBusy(false);}
+  });
+  async function copyLink(){if(!sharing)return;try{await navigator.clipboard.writeText(shareURL());displayMessage("共有リンクをコピーしました。");}catch{$("shareUrl").focus();$("shareUrl").select();displayMessage("URLを選択しました。コピーして送ってください。");}}
+  $("copyLink").addEventListener("click",copyLink);
+  $("sendLink").addEventListener("click",async()=>{if(!sharing)return;if(navigator.share){try{await navigator.share({title:data.name?data.name+"のデジタル名刺":"デジタル名刺",url:shareURL()});displayMessage("共有操作を完了しました。");}catch(err){if(err.name!=="AbortError")await copyLink();}}else await copyLink();});
+  $("unpublishCard").addEventListener("click",async()=>{if(busy||!sharing)return;if(!confirm("共有リンクを無効にしますか？相手はこの名刺を閲覧できなくなります。"))return;setShareBusy(true);try{try{await requestCard("DELETE","/api/cards/"+sharing.id);}catch(err){if(err.status!==404)throw err;}sharing=null;localStorage.removeItem(shareKey);showShare();displayMessage("共有を停止しました。");}catch(err){$("shareError").textContent=err.message;}finally{setShareBusy(false);}});
+}
 </script>
 </body>
 </html>
